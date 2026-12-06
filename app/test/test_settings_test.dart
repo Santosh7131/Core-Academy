@@ -19,6 +19,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/calendar.dart';
+
 /// [days] from today at [hour]:[minute], to the minute.
 DateTime _at(int days, {int hour = 13, int minute = 20}) {
   final n = DateTime.now();
@@ -279,7 +281,7 @@ void main() {
       await _open(t);
       await _tap(t, find.text('Closes'));
       await _tap(t, _dayBox(_at(4)));
-      await _tap(t, find.text(f.dayTitle(_at(6))));
+      await tapCalendarDay(t, _at(6));
       await _tap(t, find.text('Done'));
       expect(find.text(f.whenTitle(_at(6))), findsOneWidget, reason: 'the row has the new day, at the same time');
       expect(find.text(f.whenTitle(_at(4))), findsNothing);
@@ -291,7 +293,7 @@ void main() {
       await _open(t);
       await _tap(t, find.text('Closes'));
       await _tap(t, _dayBox(_at(4)));
-      await _tap(t, find.text(f.dayTitle(_at(6))));
+      await tapCalendarDay(t, _at(6));
       await _tap(t, find.byIcon(Ph.x).last);
       expect(find.text(f.whenTitle(_at(4))), findsOneWidget);
       expect(find.text(f.whenTitle(_at(6))), findsNothing);
@@ -313,7 +315,7 @@ void main() {
       await _open(t);
       await _tap(t, find.text('Closes'));
       await _tap(t, _dayBox(_at(4)));
-      await _tap(t, find.text(f.dayTitle(_at(0))));
+      await tapCalendarDay(t, _at(0));
       await _tap(t, find.text('Done'));
       expect(find.text('The closing time must be after the opening time.'), findsOneWidget);
       expect(find.text('Save as a draft for now'), findsNothing);

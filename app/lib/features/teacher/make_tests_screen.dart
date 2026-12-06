@@ -11,6 +11,7 @@ import '../../core/api.dart';
 import '../../core/format.dart' as f;
 import '../../core/pool.dart';
 import '../../theme.dart';
+import '../../ui/day_calendar.dart';
 import '../../ui/kit.dart';
 import '../../ui/time_wheels.dart';
 import '../../ui/tokens.dart';
@@ -934,26 +935,16 @@ class _MakeTestsScreenState extends State<MakeTestsScreen> {
 
   Future<void> _pickFirst() async {
     final today = _today;
-    final c = await showChoices<int>(
-      context,
-      title: 'First test on',
-      options: [for (var i = 0; i < 60; i++) Choice(i, f.dayTitle(DateTime(today.year, today.month, today.day + i)))],
-      selected: _first.difference(today).inDays,
-    );
-    if (c?.value == null) return;
-    setState(() => _first = DateTime(today.year, today.month, today.day + c!.value!));
+    final d = (await pickDay(context, title: 'First test on', first: today, selected: _first))?.day;
+    if (d == null) return;
+    setState(() => _first = DateTime(d.year, d.month, d.day));
   }
 
   Future<void> _pickDay(int i) async {
     final today = _today;
-    final c = await showChoices<int>(
-      context,
-      title: 'Day of ${_items[i].name}',
-      options: [for (var d = 0; d < 60; d++) Choice(d, f.dayTitle(DateTime(today.year, today.month, today.day + d)))],
-      selected: _dayOf(i).difference(today).inDays,
-    );
-    if (c?.value == null) return;
-    final day = DateTime(today.year, today.month, today.day + c!.value!);
+    final d = (await pickDay(context, title: 'Day of ${_items[i].name}', first: today, selected: _dayOf(i)))?.day;
+    if (d == null) return;
+    final day = DateTime(d.year, d.month, d.day);
     // The day it would follow anyway is no day of its own, so the paper goes on following.
     setState(() => _items[i].day = day == _followDay(i) ? null : day);
   }
@@ -1003,7 +994,7 @@ class _MakeTestsScreenState extends State<MakeTestsScreen> {
       title: title,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setCard) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          DayTimeChooser(value: draft, noneLabel: noneLabel, days: 30, onChanged: (v) => setCard(() => draft = v)),
+          DayTimeChooser(value: draft, noneLabel: noneLabel, onChanged: (v) => setCard(() => draft = v)),
           const SizedBox(height: 20),
           PrimaryButton('Done', onTap: () {
             set(draft);
@@ -1945,13 +1936,8 @@ class _TimesFormState extends State<_TimesForm> {
 
   Future<void> _pickDay() async {
     final today = widget.today!;
-    final c = await showChoices<int>(
-      context,
-      title: 'Day',
-      options: [for (var d = 0; d < 60; d++) Choice(d, f.dayTitle(DateTime(today.year, today.month, today.day + d)))],
-      selected: _day!.difference(today).inDays,
-    );
-    if (c?.value != null && mounted) setState(() => _day = DateTime(today.year, today.month, today.day + c!.value!));
+    final d = (await pickDay(context, title: 'Day', first: today, selected: _day))?.day;
+    if (d != null && mounted) setState(() => _day = DateTime(d.year, d.month, d.day));
   }
 
   /// Any time of day, to the minute, on wheels.
@@ -1985,7 +1971,7 @@ class _TimesFormState extends State<_TimesForm> {
       ],
       if (_day != null) ...[
         FormLabel('Day', top: gap),
-        SelectField(value: f.dayTitle(_day!), onTap: _pickDay),
+        SelectField(value: dayBox(_day!), onTap: _pickDay),
       ],
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(

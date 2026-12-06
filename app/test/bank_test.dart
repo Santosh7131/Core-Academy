@@ -17,6 +17,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/calendar.dart';
 import 'support/time_wheels.dart';
 
 // ---------------------------------------------------------------- the stand-in server
@@ -436,7 +437,7 @@ void main() {
       await t.enterText(find.byType(EditableText), 'Real Numbers, week 2');
       await t.pump();
       await _tap(t, find.text(f.dayTitle(_day(1))));
-      await _tap(t, find.text(f.dayTitle(_day(4))));
+      await tapCalendarDay(t, _day(4));
       await _setClock(t, find.text(_clock(16, 30)), 7, 5);
       await _setClock(t, find.text(_clock(18)), 23, 40);
       await _postIt(t);
@@ -522,7 +523,7 @@ void main() {
       await _open(t);
       await _tap(t, find.text('Real Numbers test'));
       await _tap(t, find.text(f.dayTitle(_day(1))));
-      await _tap(t, find.text(f.dayTitle(_day(0))));
+      await tapCalendarDay(t, _day(0));
       await _setClock(t, find.text(_clock(16, 30)), 0, 1);
       await _setClock(t, find.text(_clock(18)), 0, 5);
       expect(find.text('That closing time has already passed. Choose a later time or day.'), findsOneWidget);
@@ -539,7 +540,7 @@ void main() {
       await _open(t);
       await _tap(t, find.text('Real Numbers test'));
       await _tap(t, find.text(f.dayTitle(_day(1))));
-      await _tap(t, find.text(f.dayTitle(_day(0))));
+      await tapCalendarDay(t, _day(0));
       await _setClock(t, find.text(_clock(16, 30)), 0, 1);
       await _setClock(t, find.text(_clock(18)), 23, 55);
       await _postIt(t);

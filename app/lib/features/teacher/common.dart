@@ -7,6 +7,7 @@ import '../../core/format.dart' as f;
 import '../../core/levels.dart';
 import '../../core/session.dart';
 import '../../theme.dart';
+import '../../ui/day_calendar.dart';
 import '../../ui/kit.dart';
 import '../../ui/time_wheels.dart';
 
@@ -213,14 +214,13 @@ class FormLabel extends StatelessWidget {
 
 /// Picks a day and a time with two selects side by side.
 class DayTimeChooser extends StatelessWidget {
-  const DayTimeChooser({super.key, required this.value, required this.onChanged, this.noneLabel, this.days = 14});
+  const DayTimeChooser({super.key, required this.value, required this.onChanged, this.noneLabel});
 
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
 
-  /// When set, a first chip that clears the value ("Now", "No closing time").
+  /// When set, a button under the calendar that clears the value ("Now", "No closing time").
   final String? noneLabel;
-  final int days;
 
   @override
   Widget build(BuildContext context) {
@@ -229,8 +229,8 @@ class DayTimeChooser extends StatelessWidget {
     final selDay = value == null ? null : DateTime(value!.year, value!.month, value!.day);
     final selMinutes = value == null ? null : value!.hour * 60 + value!.minute;
     // "Today · Thu 29 Oct", "Tomorrow · Fri 30 Oct", then "Sat 31 Oct": every day has its day name and date, so nobody has to work
-    // out which day "tomorrow" is.
-    String dayLabel(int i) => f.dayTitle(day0.add(Duration(days: i)));
+    // out which day "tomorrow" is. A day in another year also says the year ("Mon 4 Jan 2027").
+    String dayLabel(DateTime d) => dayBox(d);
 
     String timeLabel(int m) => f.time(DateTime(2000, 1, 1, m ~/ 60, m % 60));
 
@@ -240,24 +240,20 @@ class DayTimeChooser extends StatelessWidget {
       onChanged(DateTime(d.year, d.month, d.day, m ~/ 60, m % 60));
     }
 
-    // A value from before the 14-day window still shows as itself. Beside the time a near day takes two short
-    // lines ("Tomorrow" over "Fri 30 Oct"); on a line of its own, and in the list of days, it is one ("Tomorrow · Fri 30 Oct").
+    // A day already gone still shows as itself. Beside the time a near day takes two short lines ("Tomorrow" over "Fri 30 Oct");
+    // on a line of its own it is one ("Tomorrow · Fri 30 Oct"). The Day box opens a calendar with no last day.
     Widget dayField({required bool oneLine, double? minHeight}) => SelectField(
-          value: selDay == null ? noneLabel : (oneLine ? f.dayTitle(selDay) : f.dayTitle(selDay).replaceFirst(' · ', '\n')),
+          value: selDay == null ? noneLabel : (oneLine ? dayLabel(selDay) : dayLabel(selDay).replaceFirst(' · ', '\n')),
           placeholder: 'Day',
           minHeight: minHeight,
           onTap: () async {
-            final c = await showChoices<int>(
-              context,
-              title: 'Day',
-              options: [if (noneLabel != null) Choice(-1, noneLabel!), for (var i = 0; i < days; i++) Choice(i, dayLabel(i))],
-              selected: selDay == null ? (noneLabel != null ? -1 : null) : selDay.difference(day0).inDays,
-            );
+            final c = await pickDay(context, title: 'Day', first: day0, selected: selDay, noneLabel: noneLabel);
             if (c == null) return;
-            if (c.value == -1) {
+            final d = c.day;
+            if (d == null) {
               onChanged(null);
             } else {
-              pick(dayValue: day0.add(Duration(days: c.value!)));
+              pick(dayValue: d);
             }
           },
         );

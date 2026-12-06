@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'support/calendar.dart';
 import 'support/time_wheels.dart';
 
 /// The space inside a time or a date that does not let a line break (see core/format.dart).
@@ -129,24 +130,56 @@ void main() {
       expect(find.text(_short(later)), findsOneWidget);
     });
 
-    testWidgets('the list of days names every day on one line, today and tomorrow first', (t) async {
+    testWidgets('the Day box opens a calendar on the month of the day chosen, today and the day marked', (t) async {
       await _show(t, _at(1));
       await t.tap(find.text('Tomorrow\n${_short(_at(1))}'));
       await t.pumpAndSettle();
-      expect(find.text('Today · ${_short(_at(0))}'), findsOneWidget);
-      expect(find.text('Tomorrow · ${_short(_at(1))}'), findsOneWidget);
-      expect(find.text(_short(_at(2))), findsOneWidget);
-      expect(find.text(_short(_at(3))), findsOneWidget);
+      expect(find.text(DateFormat('MMMM y').format(_at(1))), findsOneWidget);
+      expect(find.byKey(calendarDayKey(_at(1))), findsOneWidget);
     });
 
-    testWidgets('picking a day from the list keeps the time', (t) async {
+    testWidgets('picking a day on the calendar keeps the time', (t) async {
       DateTime? picked;
       await _show(t, _at(1, hour: 18), onChanged: (v) => picked = v);
       await t.tap(find.text('Tomorrow\n${_short(_at(1))}'));
       await t.pumpAndSettle();
-      await t.tap(find.text(_short(_at(3))));
-      await t.pumpAndSettle();
+      await tapCalendarDay(t, _at(3));
       expect(picked, _at(3, hour: 18));
+    });
+
+    testWidgets('the calendar has no last day: more than a year ahead can be picked', (t) async {
+      DateTime? picked;
+      await _show(t, _at(1, hour: 18), onChanged: (v) => picked = v);
+      await t.tap(find.text('Tomorrow\n${_short(_at(1))}'));
+      await t.pumpAndSettle();
+      await tapCalendarDay(t, _at(400));
+      expect(picked, _at(400, hour: 18));
+    });
+
+    testWidgets('a day in another year says its year in the box', (t) async {
+      final later = _at(400);
+      await _show(t, later);
+      expect(find.text('${_short(later)} ${later.year}'), findsOneWidget);
+    });
+
+    testWidgets('days gone cannot be picked, and there is no month before this one', (t) async {
+      await _show(t, _at(1));
+      await t.tap(find.text('Tomorrow\n${_short(_at(1))}'));
+      await t.pumpAndSettle();
+      expect(find.byKey(calendarDayKey(_at(-1))), findsNothing);
+      await t.tap(find.byKey(const ValueKey<String>('month-previous')), warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(find.text(DateFormat('MMMM y').format(_at(0))), findsOneWidget);
+    });
+
+    testWidgets('the own button of the calendar clears the day', (t) async {
+      DateTime? picked = _at(1);
+      await _show(t, _at(1), noneLabel: 'Now', onChanged: (v) => picked = v);
+      await t.tap(find.text('Tomorrow\n${_short(_at(1))}'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Now'));
+      await t.pumpAndSettle();
+      expect(picked, isNull);
     });
 
     testWidgets('both boxes are one height, whether the day is near or far', (t) async {

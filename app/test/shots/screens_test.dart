@@ -9,6 +9,8 @@ import 'dart:ui' as ui;
 
 import 'package:core_academy/core/api.dart';
 import 'package:core_academy/core/format.dart' show dayTitle, time;
+
+import '../support/calendar.dart';
 import 'package:core_academy/core/library.dart' show LibFile, LibraryEnv, UploadJob, UploadState;
 import 'package:core_academy/core/session.dart';
 import 'package:core_academy/core/updater.dart';
@@ -1097,7 +1099,8 @@ void main() {
       await t.tap(box);
       await _settle(t);
       await tapText(t, field);
-      await tapText(t, dayTitle(DateTime(n.year, n.month, n.day + days)), last: true);
+      await tapCalendarDay(t, DateTime(n.year, n.month, n.day + days));
+      await _settle(t);
       await tapText(t, 'Done');
     }
 

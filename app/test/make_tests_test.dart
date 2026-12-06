@@ -21,6 +21,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/make_fakes.dart';
+import 'support/calendar.dart';
 import 'support/time_wheels.dart';
 
 late PaperServer _s;
@@ -122,7 +123,7 @@ const _on = 'On: one test a day, starting tomorrow.';
 Future<void> _chooseWhen(WidgetTester t, Finder row, String field, int days, {int? hour, int minute = 0}) async {
   await _tap(t, row);
   await _tap(t, find.text(field));
-  await _tap(t, find.text(f.dayTitle(_inDays(days))).last);
+  await tapCalendarDay(t, _inDays(days));
   if (hour != null) {
     await _tap(t, find.text(_clock(18)));
     turnWheels(t, hour, minute);
@@ -593,7 +594,7 @@ void main() {
     testWidgets('moving the first day moves every paper that has no day of its own', (t) async {
       await toDays(t);
       await _tap(t, find.text(_day(_inDays(1))).first);
-      await _tap(t, find.text(f.dayTitle(_inDays(7))).last);
+      await tapCalendarDay(t, _inDays(7));
       expect(find.text(_day(_inDays(7))), findsNWidgets(2));
       expect(find.text(_day(_inDays(11))), findsOneWidget);
       expect(find.text(_day(_inDays(2))), findsNothing);
@@ -603,10 +604,10 @@ void main() {
       await toDays(t);
       // The third paper to the day after tomorrow's week: day 9.
       await _tap(t, find.text(_day(_inDays(3))));
-      await _tap(t, find.text(f.dayTitle(_inDays(9))).last);
+      await tapCalendarDay(t, _inDays(9));
       expect(find.text(_day(_inDays(9))), findsOneWidget);
       await _tap(t, find.text(_day(_inDays(1))).first);
-      await _tap(t, find.text(f.dayTitle(_inDays(2))).last);
+      await tapCalendarDay(t, _inDays(2));
       expect(find.text(_day(_inDays(9))), findsOneWidget, reason: 'the third paper stayed on its own day');
       expect(find.text(_day(_inDays(3))), findsOneWidget, reason: 'the second paper moved with the first');
     });
@@ -614,7 +615,7 @@ void main() {
     testWidgets('moving a paper to a later day moves the ones after it too', (t) async {
       await toDays(t);
       await _tap(t, find.text(_day(_inDays(3))));
-      await _tap(t, find.text(f.dayTitle(_inDays(9))).last);
+      await tapCalendarDay(t, _inDays(9));
       expect(find.text(_day(_inDays(1))), findsNWidgets(2), reason: 'the first two papers stay where they were');
       expect(find.text(_day(_inDays(2))), findsOneWidget);
       expect(find.text(_day(_inDays(9))), findsOneWidget);
@@ -627,10 +628,10 @@ void main() {
     testWidgets('a day set by hand stays where it is when an earlier paper moves', (t) async {
       await toDays(t);
       await _tap(t, find.text(_day(_inDays(4))));
-      await _tap(t, find.text(f.dayTitle(_inDays(20))).last);
+      await tapCalendarDay(t, _inDays(20));
       expect(find.text(_day(_inDays(21))), findsOneWidget, reason: 'the fifth follows the fourth');
       await _tap(t, find.text(_day(_inDays(3))));
-      await _tap(t, find.text(f.dayTitle(_inDays(9))).last);
+      await tapCalendarDay(t, _inDays(9));
       expect(find.text(_day(_inDays(9))), findsOneWidget);
       expect(find.text(_day(_inDays(20))), findsOneWidget, reason: 'the fourth stayed on the day it was given');
       expect(find.text(_day(_inDays(21))), findsOneWidget);
@@ -640,10 +641,10 @@ void main() {
     testWidgets('choosing again the day a paper would follow anyway makes it follow again', (t) async {
       await toDays(t);
       await _tap(t, find.text(_day(_inDays(3))));
-      await _tap(t, find.text(f.dayTitle(_inDays(9))).last);
+      await tapCalendarDay(t, _inDays(9));
       expect(find.text(_day(_inDays(10))), findsOneWidget);
       await _tap(t, find.text(_day(_inDays(9))));
-      await _tap(t, find.text(f.dayTitle(_inDays(3))).last);
+      await tapCalendarDay(t, _inDays(3));
       expect(find.text(_day(_inDays(3))), findsOneWidget);
       expect(find.text(_day(_inDays(4))), findsOneWidget);
       expect(find.text(_day(_inDays(5))), findsOneWidget);
@@ -706,7 +707,7 @@ void main() {
     testWidgets('a closing time that has passed stops the reading and says which test', (t) async {
       await toDays(t);
       await _tap(t, find.text(_day(_inDays(1))).first);
-      await _tap(t, find.text(f.dayTitle(_inDays(0))).last);
+      await tapCalendarDay(t, _inDays(0));
       await _tap(t, find.text('Change'));
       await _setClock(t, find.text(_clock(8)).last, 0, 1);
       await _setClock(t, find.text(_clock(21)).last, 0, 5);
