@@ -8,7 +8,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:core_academy/core/api.dart';
-import 'package:core_academy/core/format.dart' show dayTitle, time;
+import 'package:core_academy/core/format.dart' show time;
 
 import '../support/calendar.dart';
 import 'package:core_academy/core/library.dart' show LibFile, LibraryEnv, UploadJob, UploadState;
